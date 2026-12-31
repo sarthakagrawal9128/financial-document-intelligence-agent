@@ -2,7 +2,7 @@
 
 An original, cloud-first financial retrieval-augmented generation (RAG) project for answering questions over financial disclosures, earnings commentary and credit agreements. The application demonstrates how chunking, retrieval and evidence reranking change the reliability of financial-document Q&A. All three n8n workflows are generated specifically for this project. No course solution, other repository or third-party dataset is included.
 
-**Status:** independently implemented and offline-tested; live n8n Cloud, OpenRouter and Qdrant execution has not yet been performed. The actual cloud benchmark metrics will be generated only after cloud configuration. A reproducible local retrieval-only proxy and manual ChatGPT-assisted answer checks are in [local run results](docs/local-run-results.json). They are not cloud performance.
+**Status** — Live ingestion succeeded with the fictional corpus. Retrieval and free generation have been exercised in n8n. Free providers can be slow or unavailable. The historical [local run](docs/local-run-results.json) predates the current vectorizer. Use workflow 03 to measure a deployment.
 
 ## 1. What we are building
 
@@ -15,7 +15,7 @@ The initial corpus is three original, fictional Cedar Vale Grid Systems document
 ```mermaid
 flowchart TD
   D[Original financial documents] --> S[Clean and segment by section]
-  S --> E[Free OpenRouter segment embeddings]
+  S --> E[Local word and character vectors]
   E --> F[Fixed 500-character chunks]
   E --> M[Semantic boundaries and intact tables]
   F --> I[Embed both variants]
@@ -35,7 +35,7 @@ flowchart TD
 | Service | Role |
 |---|---|
 | n8n Cloud | Workflow orchestration, editor chat, protected endpoint |
-| OpenRouter free variants | `nvidia/nemotron-3.5-embed-1b:free` (2048 dimensions), `openai/gpt-oss-120b:free` for structured answers |
+| OpenRouter free variants | `local-hash-v1` (2048 dimensions), `liquid/lfm-3-1.7b:free` for structured answers |
 | Qdrant Cloud | Persistent cosine vector search plus source metadata |
 | GitHub | Source control and submission assets |
 
@@ -45,7 +45,7 @@ No local Docker, Python installation, terminal commands or GPU are needed to **u
 
 1. Sign in or sign up at [n8n Cloud](https://n8n.io/cloud/). Use the existing free trial only. n8n Cloud does not have a permanent free plan; after the trial, do not subscribe unless you later explicitly choose to pay.
 2. Sign in to [Qdrant Cloud](https://cloud.qdrant.io/). Create a free-tier cluster if available. Copy its **HTTPS cluster endpoint** (including port 6333 if provided), and create a database API key with write permission for ingestion. The free tier is intended for testing; review its inactivity and retention conditions in the console.
-3. Sign in to [OpenRouter](https://openrouter.ai/keys). Create an API key in an unfunded account with no payment method, no credit purchases and no auto-top-up. Do not use a funded account or any paid models. Both model IDs end in `:free`; requests have zero-price routing caps and no paid-model fallback. If free capacity or quota runs out, stop and retry later; never add credits. The NVIDIA free endpoint may retain inputs, so use this fictional fixture only.
+3. Sign in to [OpenRouter](https://openrouter.ai/keys). Create a dedicated API key with a $0 total credit limit and no reset. Leave auto-top-up off. Restrict n8n Header Auth to openrouter.ai. The answer model ID ends in `:free`; requests have zero-price routing caps and no paid-model fallback. If free capacity or quota runs out, stop and retry later; never add credits. The free endpoint may retain inputs, so use this fictional fixture only.
 4. Generate a separate long random secret in your password manager for the Financial Agent Webhook. Do not reuse the Qdrant or OpenRouter key.
 
 Keep every secret in n8n Credentials, not in GitHub, Code nodes, URLs, screenshots, exported JSON, or chat.
@@ -67,10 +67,10 @@ For an HTTP Request node, select **Authentication → Generic Credential Type �
 1. Open the workflow canvas in n8n Cloud, use its workflow menu and select Import JSON (or Import from File, depending on the version).
 2. Select `workflows/01-index-documents.json`.
 3. Open **Configure and load corpus**. Replace only the placeholder endpoint with your exact Qdrant HTTPS cluster endpoint. Leave the collection name and version unchanged.
-4. Bind the Financial Agent OpenRouter Free credential on **Embed semantic boundary units** and **Embed final chunks**.
-5. Bind the Qdrant credential on **Initialize collection**, **Read collection schema**, **Upsert vectors**, **Count fixed**, and **Count semantic**.
+4. Both vectorization nodes run in JavaScript and require no credential.
+5. Bind the Qdrant credential on **Initialize collection**, **Index strategy filter**, **Read collection schema**, **Upsert vectors**, **Count fixed**, and **Count semantic**.
 6. Save and execute the workflow manually. The last node, **Verify index**, must return `status: indexed`, the embedding dimension 2048, and matching expected/observed counts for both strategies.
-7. Open Qdrant's cluster UI and verify that `cedar_vale_financial_free_v1` contains the indexed vectors.
+7. Open Qdrant's cluster UI and verify that `cedar_vale_local_v1` contains the indexed vectors.
 
 The workflow creates the collection if needed and checks schema prior to upsert. On a changed corpus, chunk settings or embedding model, use a newly versioned collection consistently across ingestion and query. The unchanged fixture uses repeatable IDs. No workflow performs a destructive collection reset. Ingestion is not a generic PDF parser: documents are initially preloaded as clean text/Markdown.
 
@@ -78,7 +78,7 @@ The workflow creates the collection if needed and checks schema prior to upsert.
 
 1. Import `workflows/02-document-intelligence-agent.json`.
 2. Open **Configure query** and set the same Qdrant endpoint.
-3. Bind Financial Agent OpenRouter Free to **Embed query** and **Draft cited financial answer**.
+3. Bind Financial Agent OpenRouter Free only to **Draft cited financial answer**.
 4. Bind Qdrant to **Dense fixed retrieval**, **Dense semantic retrieval**, **Scan lexical corpus**.
 5. Bind the separate Financial Agent Webhook credential to **Authenticated query webhook**.
 6. Keep the chat in private/editor mode for development. Save and use the editor's chat to ask:
@@ -123,17 +123,17 @@ Save the real final output for the comparison report. See [report template](docs
 ## 7. Engineering details and limits
 
 - Fixed baseline: 500 characters per source section, overlap 100.
-- Semantic variant: sentence/paragraph embeddings guide boundaries at cosine similarity 0.68, target within 1100 chars except long atomic units, tables remain intact.
+- Topic-based variant (labeled semantic in the workflow): local feature vectors guide boundaries at cosine similarity 0.68, target within 1100 chars except long atomic units, tables remain intact.
 - Retrieval: Qdrant dense cosine top-8 per strategy and independent corpus-wide BM25 top-8. Reciprocal rank fusion combines candidate lists.
 - Reranking: 55% normalized fused score, 30% IDF-weighted query term coverage, 15% term proximity. Compare top-3 against the same baseline candidate pool. This transparent heuristic is not a cross-encoder.
 - Bounded lexical scan: max 500 chunks for this proof of concept; the workflow checks pagination and errors rather than silently leaving records unsearched. A larger corpus requires a managed sparse index/search backend. Use only authorized data; real confidential financial records need data protection, retention and access controls.
 - Model outputs: strict schema plus citation-ID membership checks. Incomplete model responses error instead of masquerading as missing evidence.
-- Fixed-size and semantic strategies share the same model and source sections. The comparison bundles semantic boundary detection **and** table preservation; it does not isolate their separate effects.
+- Fixed-size and semantic strategies share the same model and source sections. The signed feature hash uses words, word pairs, character trigrams and a small synonym map. It has limited paraphrase coverage compared with learned embeddings. The comparison bundles semantic boundary detection **and** table preservation; it does not isolate their separate effects.
 - Actual PDFs, OCR, document refresh scheduling and user-level access control beyond the shared secret are future extensions.
 
 ## 8. Developer reproduction (optional)
 
-From this new project's folder, `python3 build_workflows.py` regenerates the initial workflows and synthetic fixtures. Do not rerun it over configured exported workflows unless you want to reset the placeholders. Run `node tests/offline-smoke.mjs` with a recent Node.js to compile and exercise pure JavaScript using fake embeddings, fake Qdrant and fake model results. No external API calls occur in that test. Real n8n import and execution still require the cloud setup above.
+From this new project's folder, `python3 build_workflows.py` regenerates the initial workflows and synthetic fixtures. Do not rerun it over configured exported workflows unless you want to reset the placeholders. Run `node tests/offline-smoke.mjs` with a recent Node.js to compile and exercise pure JavaScript using the actual local vectorizer, fake Qdrant and fake model results. No external API calls occur in that test. Real n8n import and execution still require the cloud setup above.
 
 ## 9. Project submission checklist
 

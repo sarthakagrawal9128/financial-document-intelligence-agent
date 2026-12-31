@@ -19,7 +19,7 @@ for(const w of flows){
   if(n.parameters.jsCode){new Function('$json','$','$input',n.parameters.jsCode);scripts++;}
   for(const v of Object.values(n.parameters))
    if(typeof v==='string'&&v.startsWith('={{')){
-    new Function('$json','$','return ('+v.slice(3,-2).trim()+')');expressions++;
+    assert(!v.slice(3,-2).includes('}}'));new Function('$json','$','return ('+v.slice(3,-2).trim()+')');expressions++;
    }
  }
 }
@@ -33,24 +33,11 @@ function exp(w,n,key,input={}){
  const s=params(w,n)[key];
  return new Function('$json','$','return ('+s.slice(3,-2).trim()+')')(input,lookup);
 }
-// Deterministic fake embeddings only. Never report resulting scores as measured performance.
-function fakeVec(text){
- const a=Array(2048).fill(0);
- for(const token of String(text).toLowerCase().match(/[a-z0-9]+/g)||[]){
-  let hash=0; for(const c of token)hash=(Math.imul(hash,33)+c.charCodeAt(0))>>>0;
-  a[hash%2048]++;
- }
- const norm=Math.sqrt(a.reduce((x,y)=>x+y*y,0))||1;
- return a.map(v=>v/norm);
-}
-function fakeEmbed(input){
- return {data:(Array.isArray(input)?input:[input]).map((s,index)=>({index,embedding:fakeVec(s)})).reverse()};
-}
 const source=memory['Configure and load corpus']=run(ing,'Configure and load corpus')[0];
-const eb1=JSON.parse(exp(ing,'Embed semantic boundary units','jsonBody',source));
-const chunk=memory['Create fixed and semantic chunks']=run(ing,'Create fixed and semantic chunks',fakeEmbed(eb1.input))[0];
-const eb2=JSON.parse(exp(ing,'Embed final chunks','jsonBody',chunk));
-const records=memory['Build vector records']=run(ing,'Build vector records',fakeEmbed(eb2.input))[0];
+const eb1=run(ing,'Embed semantic boundary units',source)[0];
+const chunk=memory['Create fixed and semantic chunks']=run(ing,'Create fixed and semantic chunks',eb1)[0];
+const eb2=run(ing,'Embed final chunks',chunk)[0];
+const records=memory['Build vector records']=run(ing,'Build vector records',eb2)[0];
 assert.equal(source.sections.length,12);
 assert.equal(run(ing,'Check schema',{result:{config:{params:{vectors:{size:2048,distance:'Cosine'}}}}})[0].points.length,records.points.length);
 const wrongSchema={result:{config:{params:{vectors:{size:768,distance:'Cosine'}}}}};
@@ -68,8 +55,8 @@ assert(chunk.chunks.some(c=>c.strategy==='semantic'&&c.table&&c.text.includes('|
 const scroll={result:{points:records.points.map(p=>({id:p.id,payload:p.payload})),next_page_offset:null}};
 function queryMock(question,mode='retrieve'){
  const req=memory['Configure query']=run(query,'Configure query',{body:{question,mode}})[0];
- const eb=JSON.parse(exp(query,'Embed query','jsonBody',req));
- const v=memory['Validate query vector']=run(query,'Validate query vector',fakeEmbed(eb.input))[0];
+ const eb=run(query,'Embed query',req)[0];
+ const v=memory['Validate query vector']=run(query,'Validate query vector',eb)[0];
  const top=strategy=>{
   const body=JSON.parse(exp(query,strategy==='fixed'?'Dense fixed retrieval':'Dense semantic retrieval','jsonBody',v));
   return {result:{points:records.points.filter(p=>p.payload.strategy===strategy)
@@ -89,12 +76,11 @@ const ctx=queryMock(gold[0].question,'answer');
 assert.throws(()=>run(query,'Hybrid fusion and evidence rerank',{result:{...scroll.result,next_page_offset:1}}));
 const body=JSON.parse(exp(query,'Draft cited financial answer','jsonBody',ctx));
 assert.equal(body.response_format.json_schema.strict,true);
-assert.equal(body.model,'openai/gpt-oss-120b:free');
+assert.equal(body.model,'liquid/lfm-3-1.7b:free');
 assert.equal(body.provider.max_price.prompt,0);
 assert.equal(body.provider.max_price.completion,0);
 assert.equal(body.provider.max_price.request,0);
-assert.equal(body.provider.require_parameters,true);
-for(const e of [eb1,eb2]){assert.equal(e.model,'nvidia/nemotron-3.5-embed-1b:free');assert.equal(e.provider.max_price.prompt,0);assert(!e.models);}
+assert.equal(body.provider.max_price.image,0);
 for(const w of flows) for(const n of w.nodes) if(n.parameters.url?.startsWith('https://')) assert(n.parameters.url.startsWith('https://openrouter.ai/api/v1/')||n.parameters.url.startsWith('https://configure-your-n8n.invalid/'));
 assert(!body.models && !body.plugins);
 const id=ctx.evidence[0].chunk_id;
@@ -102,6 +88,7 @@ const fmt=a=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(a)
 assert.equal(run(query,'Check citations and format',fmt({status:'answered',answer:'Synthetic test ['+id+']',citations:[id]}))[0].status,'answered');
 assert.equal(run(query,'Check citations and format',fmt({status:'answered',answer:'Synthetic test [AR-99-F-99]',citations:['AR-99-F-99']}))[0].status,'not_found');
 assert.throws(()=>run(query,'Check citations and format',{choices:[{finish_reason:'length',message:{content:''}}]}));
+assert.equal(run(query,'Check citations and format',fmt({status:'answered',answer:'A fact',citations:[id]}))[0].answer,'A fact ['+id+']');
 const mockedAnswers=checks.map(a=>({question:a.question,status:a.status,
  answer:a.status==='not_found'?'Not found':a.id==='A01'?'1,360 million':a.id==='A02'?'204 / 1,360 = 15%':a.id==='A03'?'3.25x':'185 - 65 = 120 million',
  citations:a.sections.map(section_id=>({section_id}))}));
