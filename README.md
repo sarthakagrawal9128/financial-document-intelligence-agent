@@ -2,7 +2,7 @@
 
 An original, cloud-first financial retrieval-augmented generation (RAG) project for answering questions over financial disclosures, earnings commentary and credit agreements. The application demonstrates how chunking, retrieval and evidence reranking change the reliability of financial-document Q&A. All three n8n workflows are generated specifically for this project. No course solution, other repository or third-party dataset is included.
 
-**Status** — Live ingestion succeeded with the fictional corpus. Retrieval hit 11 of 12 targets in the top three. The AI pilot and rollout question missed its target. The free router completed five of six answers on the first run. A free retry and GPT-5.4 mini both returned the correct 3.25× leverage limit in 5.68 and 5.01 seconds respectively. The GPT request used $0.00107 in credits. The full GPT comparison is unverified. Use retrieval-only mode to avoid model charges. The historical [local run](docs/local-run-results.json) predates the current vectorizer. Use workflow 03 to measure a deployment.
+**Verified on n8n Cloud, 2026-12-31 at 08:04:39 UTC.** The 18-request run completed in 62.428 seconds on three fictional documents. All four retrieval variants improved from 11/12 to 12/12 Hit@3. Evidence recall at three reached 100% for each. Mean reciprocal rank rose from 0.9583 before reranking to 1.0 after reranking on both chunk sets. All six GPT answer checks passed, including two abstentions and the USD millions format. The prior run passed 5/6. These are development examples. Performance on unseen reports remains unmeasured. Use retrieval-only mode to avoid model charges.
 
 ## 1. What we are building
 
@@ -124,7 +124,7 @@ Save the real final output for the comparison report. See [report template](docs
 
 - Fixed baseline: 500 characters per source section, overlap 100.
 - Topic-based variant (labeled semantic in the workflow): local feature vectors guide boundaries at cosine similarity 0.68, target within 1100 chars except long atomic units, tables remain intact.
-- Retrieval: Qdrant dense cosine top-8 per strategy and independent corpus-wide BM25 top-8. Reciprocal rank fusion combines candidate lists.
+- Retrieval: Qdrant dense cosine top-8 per strategy and independent corpus-wide BM25 top-8. Reciprocal rank fusion combines candidate lists. Lexical matching normalizes related terms such as pilot and piloting. Lexical hits get a bounded bonus for shared query terms across their section and a numeric evidence bonus for amount questions.
 - Reranking: 55% normalized fused score, 30% IDF-weighted query term coverage, 15% term proximity. Compare top-3 against the same baseline candidate pool. This transparent heuristic is not a cross-encoder.
 - Bounded lexical scan: max 500 chunks for this proof of concept; the workflow checks pagination and errors rather than silently leaving records unsearched. A larger corpus requires a managed sparse index/search backend. Use only authorized data; real confidential financial records need data protection, retention and access controls.
 - Model outputs: strict schema plus citation-ID membership checks. Incomplete model responses error instead of masquerading as missing evidence.

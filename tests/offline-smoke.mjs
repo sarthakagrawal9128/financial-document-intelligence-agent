@@ -96,4 +96,19 @@ const mockedAnswers=checks.map(a=>({question:a.question,status:a.status,
 const report=run(bench,'Build benchmark report',{},mockedAnswers)[0];
 assert.equal(report.answer_smoke.count,6);
 assert.equal(report.answer_smoke.passed,6);
+for(const metric of Object.values(scores.results)){
+ assert.equal(metric.hit_at_3,1);
+ assert.equal(metric.evidence_recall_at_3,1);
+}
+function scoreCash(answer,citations=[{section_id:'AR-02'}]){
+ const responses=mockedAnswers.map((a,i)=>checks[i].id==='A06'?{...a,answer,citations}:a);
+ return run(bench,'Build benchmark report',{},responses)[0].answer_smoke.items.find(x=>x.id==='A06').pass;
+}
+for(const value of ['120 USD millions','USD 120 million','$120M','120 million']){
+ assert.equal(scoreCash('185 - 65 = '+value),true);
+}
+for(const value of ['1120 million','120 billion','1200 million','120 millionth','-120 million','121 million']){
+ assert.equal(scoreCash('185 - 65 = '+value),false);
+}
+assert.equal(scoreCash('185 - 65 = 120 USD millions',[]),false);
 console.log(JSON.stringify({mock_only:true,workflows:flows.length,compiled_code_nodes:scripts,compiled_expressions:expressions,sections:source.sections.length,units:source.units.length,chunk_counts:records.counts,retrieval_tests:scores.test_count,answer_scoring_tests:report.answer_smoke.count,passed:true},null,2));
