@@ -1,0 +1,202 @@
+{
+  "name": "03 | Financial Document Intelligence — Evaluation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3be11671-6db3-54b2-9102-eaef6b59aad3",
+      "name": "Manual benchmark",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cases=[{\"id\": \"R01\", \"kind\": \"numeric\", \"question\": \"What were full-year FY2025 consolidated revenue and FY2024 revenue?\", \"gold\": [[\"AR-02\", \"| Revenue | 1,360 | 1,200 |\"]]}, {\"id\": \"R02\", \"kind\": \"calculation\", \"question\": \"What was the FY2025 operating margin? Show the inputs.\", \"gold\": [[\"AR-02\", \"| Revenue | 1,360 | 1,200 |\"], [\"AR-02\", \"| Operating profit | 204 | 168 |\"], [\"AR-02\", \"operating margin as operating profit divided by revenue\"]]}, {\"id\": \"R03\", \"kind\": \"numeric\", \"question\": \"How much did the Analytics subscription segment earn in FY2025?\", \"gold\": [[\"AR-03\", \"Analytics subscription revenue was $290 million\"]]}, {\"id\": \"R04\", \"kind\": \"numeric\", \"question\": \"What was Q3 2025 revenue, and what was the comparable quarter in 2024?\", \"gold\": [[\"ER-01\", \"quarterly revenue was $345 million versus $310 million in Q3 2024\"]]}, {\"id\": \"R05\", \"kind\": \"context\", \"question\": \"What does the company identify as the cybersecurity risk and its controls?\", \"gold\": [[\"AR-04\", \"A cyber incident could disrupt remote monitoring\"], [\"AR-04\", \"segmented networks, access reviews and incident response drills\"]]}, {\"id\": \"R06\", \"kind\": \"context\", \"question\": \"What AI pilots are being conducted and what gates must they pass before rollout?\", \"gold\": [[\"ER-02\", \"edge-based fault detection\"], [\"ER-02\", \"forecasting models to predict parts requirements\"], [\"ER-02\", \"customer consent, security sign-off, and validation\"]]}, {\"id\": \"R07\", \"kind\": \"numeric\", \"question\": \"What are the interest pricing margin and unused commitment fee?\", \"gold\": [[\"CA-02\", \"Term SOFR plus 1.60 percentage points\"], [\"CA-02\", \"0.30% annual commitment fee\"]]}, {\"id\": \"R08\", \"kind\": \"context\", \"question\": \"What is the minimum liquidity covenant and how is it defined?\", \"gold\": [[\"CA-03\", \"$60 million of minimum liquidity\"], [\"CA-03\", \"unrestricted cash plus eligible undrawn revolving availability\"]]}, {\"id\": \"R09\", \"kind\": \"numeric\", \"question\": \"What is the maximum net leverage ratio and when is it tested?\", \"gold\": [[\"CA-03\", \"At each fiscal quarter end, the maximum net leverage ratio is 3.25x\"]]}, {\"id\": \"R10\", \"kind\": \"cross-document\", \"question\": \"Compare reported unrestricted cash and the minimum liquidity covenant, and explain why cash alone is not proof of compliance.\", \"gold\": [[\"AR-05\", \"Unrestricted cash was $178 million\"], [\"CA-03\", \"$60 million of minimum liquidity\"], [\"CA-03\", \"Ordinary cash alone does not establish full covenant compliance\"]]}, {\"id\": \"R11\", \"kind\": \"context\", \"question\": \"What restrictions apply to liens, asset sales, acquisitions and related-party transactions?\", \"gold\": [[\"CA-04\", \"Additional liens and secured borrowing\"], [\"CA-04\", \"Asset sales and distributions\"], [\"CA-04\", \"Acquisitions require satisfaction\"], [\"CA-04\", \"commercially reasonable terms\"]]}, {\"id\": \"R12\", \"kind\": \"calculation\", \"question\": \"What is FY2025 cash from operations minus capital expenditures?\", \"gold\": [[\"AR-02\", \"| Cash from operations | 185 | 160 |\"], [\"AR-02\", \"| Capital expenditures | 65 | 54 |\"]]}];return cases.map(json=>({json}));"
+      },
+      "id": "a30e1c0c-bdc6-5480-b4d0-b74a9f2063b2",
+      "name": "Retrieval gold suite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://configure-your-n8n.invalid/webhook/financial-doc-intelligence-v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 500
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({question:$json.question,mode:'retrieve',strategy:'both'}) }}"
+      },
+      "id": "00892769-a338-58fa-ad7f-1e7daeaac500",
+      "name": "Request retrieval rankings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Select the Financial Agent Webhook Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cases=$('Retrieval gold suite').all().map(i=>i.json);\nconst replies=$input.all().map(i=>i.json);\nconst norm=s=>String(s).toLowerCase().replace(/\\s+/g,' ').trim();\nconst variants=['fixed_hybrid','fixed_reranked','semantic_hybrid','semantic_reranked'];\nconst rows=cases.map(c=>{\n const r=replies.find(x=>x.question===c.question);if(!r?.variants)throw new Error('Missing retrieval: '+c.id);\n const metrics={};\n for(const v of variants){\n  const [s,stage]=v.split('_');const list=r.variants[s][stage].slice(0,3);\n  const match=(p,[section,phrase])=>p.section_id===section&&norm(p.text).includes(norm(phrase));\n  const found=c.gold.filter(g=>list.some(p=>match(p,g))).length;\n  const first=list.findIndex(p=>c.gold.some(g=>match(p,g)));\n  metrics[v]={hit_at_3:first>=0?1:0,evidence_recall_at_3:found/c.gold.length,mrr_at_3:first<0?0:1/(first+1),retrieved:list.map(p=>p.chunk_id)};\n }\n return {id:c.id,question:c.question,kind:c.kind,metrics};\n});\nconst names=['hit_at_3','evidence_recall_at_3','mrr_at_3'];\nconst average=rs=>Object.fromEntries(variants.map(v=>[v,Object.fromEntries(names.map(m=>[m,rs.reduce((total,r)=>total+r.metrics[v][m],0)/rs.length]))]));\nconst results=average(rows);\nconst delta=Object.fromEntries(['fixed','semantic'].map(s=>[s,Object.fromEntries(names.map(m=>[m,results[s+'_reranked'][m]-results[s+'_hybrid'][m]]))]));\nreturn [{json:{test_count:rows.length,k:3,results,rerank_delta:delta,by_kind:Object.fromEntries([...new Set(rows.map(r=>r.kind))].map(kind=>[kind,average(rows.filter(r=>r.kind===kind))])),questions:rows,interpretation:'Retrieval only; exact evidence phrase and section match. Negative reranking deltas are legitimate.'}}];\n"
+      },
+      "id": "8344c1fb-fbf1-5a45-8893-6841e196df8a",
+      "name": "Score retrieval variants",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cases=[{\"id\": \"A01\", \"question\": \"What was total FY2025 revenue in USD millions?\", \"patterns\": [\"(?:1,?360\\\\s*(?:million|m)|1\\\\.36\\\\s*billion)\"], \"sections\": [\"AR-02\"], \"status\": \"answered\"}, {\"id\": \"A02\", \"question\": \"What was FY2025 operating margin? Show how you calculated it.\", \"patterns\": [\"15(?:\\\\.0+)?\\\\s*%\", \"204\", \"1,?360\"], \"sections\": [\"AR-02\"], \"status\": \"answered\"}, {\"id\": \"A03\", \"question\": \"What is the maximum net leverage ratio?\", \"patterns\": [\"3\\\\.25\\\\s*(?:x|times)\"], \"sections\": [\"CA-03\"], \"status\": \"answered\"}, {\"id\": \"A04\", \"question\": \"What is the current all-in floating interest rate?\", \"patterns\": [], \"sections\": [], \"status\": \"not_found\"}, {\"id\": \"A05\", \"question\": \"How much money did the company spend on AI-specific investments?\", \"patterns\": [], \"sections\": [], \"status\": \"not_found\"}, {\"id\": \"A06\", \"question\": \"Calculate FY2025 cash from operations minus capital expenditures in USD millions.\", \"patterns\": [\"120\\\\s*(?:million|m)\", \"185\", \"65\"], \"sections\": [\"AR-02\"], \"status\": \"answered\"}];return cases.map(json=>({json}));"
+      },
+      "id": "ef20bc2c-6fff-526d-af8e-a81e16ca0320",
+      "name": "Answer gold suite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://configure-your-n8n.invalid/webhook/financial-doc-intelligence-v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 500
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({question:$json.question,mode:'answer',strategy:'both',rerank:true}) }}"
+      },
+      "id": "f054597b-bfeb-5550-8895-ec83cab62e43",
+      "name": "Request financial answers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "notes": "Select the Financial Agent Webhook Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cases=$('Answer gold suite').all().map(i=>i.json);\nconst responses=$input.all().map(i=>i.json);\nconst rows=cases.map(c=>{\n const r=responses.find(x=>x.question===c.question);if(!r)throw new Error('Missing answer: '+c.id);\n const pattern_ok=c.patterns.every(p=>new RegExp(p,'i').test(r.answer??''));\n const cites=Array.isArray(r.citations)?r.citations:[];\n const cites_ok=c.status==='not_found'?cites.length===0:c.sections.every(s=>cites.some(x=>x.section_id===s));\n return {id:c.id,question:c.question,expected:c.status,observed:r.status,pattern_ok,cites_ok,pass:r.status===c.status&&pattern_ok&&cites_ok,answer:r.answer,citations:cites};\n});\nconst retrieval=$('Score retrieval variants').first().json;\nreturn [{json:{generated_at:new Date().toISOString(),retrieval,answer_smoke:{count:rows.length,passed:rows.filter(x=>x.pass).length,pass_rate:rows.filter(x=>x.pass).length/rows.length,items:rows,limitation:'Regex and citation-section smoke checks are not an entailment or exhaustive faithfulness evaluation.'}}}];\n"
+      },
+      "id": "403fd1a9-3036-5122-8088-823425063a6f",
+      "name": "Build benchmark report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual benchmark": {
+      "main": [
+        [
+          {
+            "node": "Retrieval gold suite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieval gold suite": {
+      "main": [
+        [
+          {
+            "node": "Request retrieval rankings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request retrieval rankings": {
+      "main": [
+        [
+          {
+            "node": "Score retrieval variants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score retrieval variants": {
+      "main": [
+        [
+          {
+            "node": "Answer gold suite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer gold suite": {
+      "main": [
+        [
+          {
+            "node": "Request financial answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request financial answers": {
+      "main": [
+        [
+          {
+            "node": "Build benchmark report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

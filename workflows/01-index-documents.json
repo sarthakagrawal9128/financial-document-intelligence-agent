@@ -1,0 +1,397 @@
+{
+  "name": "01 | Financial Document Intelligence — Index documents",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4ec7d9f8-0292-5995-9918-5766814aec86",
+      "name": "Manual ingest",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const endpoint = 'https://configure-your-qdrant.invalid:6333';  // REPLACE with your HTTPS Qdrant cluster endpoint\nconst base = endpoint.replace(/\\/$/,'');\nif(base.includes('.invalid') || !/^https:\\/\\/[^/]+$/.test(base)) throw new Error('Set the Qdrant HTTPS endpoint before executing.');\nconst docs=[{\"id\": \"annual\", \"title\": \"Cedar Vale Grid Systems — FY2025 Annual Review (fictional)\", \"sections\": [{\"id\": \"AR-01\", \"heading\": \"Business and revenue recognition\", \"text\": \"Cedar Vale Grid Systems is a fictional supplier of industrial grid monitoring equipment and recurring analytics subscriptions. Hardware sales are recognized when control transfers to the customer; subscription revenue is recognized over the contractual service term. Field maintenance contracts include installation and scheduled inspections. The customer base consists of utilities, industrial operators and independent power producers. The company reports in US dollars and uses a calendar fiscal year. This teaching case is not an audited filing.\"}, {\"id\": \"AR-02\", \"heading\": \"Consolidated financial results\", \"text\": \"The following financial statements use USD millions, except where indicated. Both periods are full calendar fiscal years. Management attributes revenue growth to grid hardware replacements and stronger subscription renewals. Freight normalization improved cost efficiency, partially offset by higher engineering payroll. The table excludes the separately reported three-month interim results.\\n\\n| USD millions | FY2025 | FY2024 |\\n|---|---:|---:|\\n| Revenue | 1,360 | 1,200 |\\n| Cost of revenue | 816 | 750 |\\n| Gross profit | 544 | 450 |\\n| Operating profit | 204 | 168 |\\n| Net income | 139 | 112 |\\n| Cash from operations | 185 | 160 |\\n| Capital expenditures | 65 | 54 |\\n\\nThe company defines operating margin as operating profit divided by revenue. Cash from operations and capital expenditures are reported separately; any derived free cash flow must explicitly state the formula.\"}, {\"id\": \"AR-03\", \"heading\": \"Segment mix and recurring revenue\", \"text\": \"FY2025 Equipment segment revenue was $910 million, Analytics subscription revenue was $290 million, and Field Services revenue was $160 million. Equipment demand reflects utility upgrade projects. Analytics renewals depend on customer usage and contract retention. Field Services includes installation, field calibration and planned inspections. These segments reconcile to consolidated revenue. The document does not provide segment operating margins, so they cannot be inferred from revenue mix alone.\"}, {\"id\": \"AR-04\", \"heading\": \"Risk disclosures\", \"text\": \"Component shortages may delay hardware deliveries and increase procurement costs. Dependence on specialized semiconductor suppliers exposes the company to concentrated sourcing risk. Management maintains buffer inventories and qualified alternative vendors, although neither fully eliminates delays.\\n\\nA cyber incident could disrupt remote monitoring and allow unauthorized access to utility operational data. Security controls include segmented networks, access reviews and incident response drills. Customers may impose contractual remedies if uptime commitments are not met.\\n\\nUtility regulatory approvals can postpone capital projects. Major customer budget cuts could also slow equipment orders. The company has no guaranteed protection against these timing risks.\"}, {\"id\": \"AR-05\", \"heading\": \"Liquidity and commitments\", \"text\": \"Unrestricted cash was $178 million on December 31, 2025. Capital allocation priorities include working capital, sustaining capital expenditure, and investment in software capabilities. Outstanding debt is distinct from the committed borrowing capacity. Restricted cash is excluded from unrestricted cash. Financing covenants are measured using definitions in the credit agreement rather than ordinary balance-sheet measures.\"}]}, {\"id\": \"earnings\", \"title\": \"Cedar Vale Grid Systems — Q3 2025 Earnings Briefing (fictional)\", \"sections\": [{\"id\": \"ER-01\", \"heading\": \"Interim financial performance\", \"text\": \"For the three months ended September 30, 2025, quarterly revenue was $345 million versus $310 million in Q3 2024. Quarterly operating profit was $49 million. Subscription renewal performance supported growth while one large equipment shipment shifted into the fourth quarter. These numbers are quarterly and must not be substituted for annual figures.\\n\\nManagement reports a Q3 2025 annualized subscription retention rate of 93%, defined as retained recurring revenue from the prior-year customer cohort before expansion sales.\"}, {\"id\": \"ER-02\", \"heading\": \"Technology modernization\", \"text\": \"Management is piloting edge-based fault detection to identify abnormal transformer conditions before scheduled maintenance visits. A second initiative uses forecasting models to predict parts requirements for regional service teams. Deployment requires customer consent, security sign-off, and validation against historical outage records. Early pilot observations suggest faster triage, but no quantified savings or AI-specific investment amount has been disclosed.\\n\\nManagement will review false-positive rates, device compatibility and field technician adoption before expanding rollout.\"}, {\"id\": \"ER-03\", \"heading\": \"Forward outlook\", \"text\": \"The order book is sensitive to the timing of multi-year utility procurement. Management expects a stronger software mix over time but has not disclosed a numeric FY2026 revenue target. Higher interest expense and commodity costs could pressure operating results. The company is prioritizing service reliability and renewals rather than near-term price reductions.\"}]}, {\"id\": \"credit\", \"title\": \"Cedar Vale Grid Systems — Revolving Facility Agreement (fictional)\", \"sections\": [{\"id\": \"CA-01\", \"heading\": \"Facility and maturity\", \"text\": \"The fictional agreement establishes a $250 million revolving credit facility. The contractual maturity date is March 31, 2031. Drawdowns require customary borrower representations and no continuing default. Borrowing capacity is not equivalent to cash on hand. This agreement is a synthetic example, not an executed legal instrument.\"}, {\"id\": \"CA-02\", \"heading\": \"Interest and fees\", \"text\": \"Outstanding borrowings accrue interest at Term SOFR plus 1.60 percentage points (160 basis points). Interest changes with the floating benchmark; the current benchmark level is not provided here. Unused commitments incur a 0.30% annual commitment fee. Interest is payable at the end of each agreed interest period, and the pricing margin is distinct from the fee on unused commitments.\"}, {\"id\": \"CA-03\", \"heading\": \"Financial covenants\", \"text\": \"At each fiscal quarter end, the maximum net leverage ratio is 3.25x. The ratio is tested using agreement-defined net debt and adjusted EBITDA. The borrower must also maintain at least $60 million of minimum liquidity. Minimum liquidity means unrestricted cash plus eligible undrawn revolving availability. Ordinary cash alone does not establish full covenant compliance. Compliance certificates must accompany quarterly financial reports, subject to the agreement's delivery schedule.\"}, {\"id\": \"CA-04\", \"heading\": \"Restrictions and remedies\", \"text\": \"Additional liens and secured borrowing are permitted only under specified exceptions. Asset sales and distributions are subject to defined baskets and financial tests. Acquisitions require satisfaction of applicable leverage and no-default conditions. Related-party transactions must be conducted on commercially reasonable terms. The fixture does not quantify the baskets, and a transaction cannot be approved based on this summary alone.\"}]}];\n\nconst sections=[];\nfor(const d of docs) for(const s of d.sections){\n const text=s.text.replace(/\\r\\n/g,'\\n').trim();\n const parts=[];\n for(const block of text.split(/\\n\\s*\\n/)){\n   if(block.trim().startsWith('|'))parts.push({kind:'table',text:block.trim()});\n   else for(const sentence of block.trim().split(/(?<=[.!?])\\s+(?=[A-Z])/)) if(sentence)parts.push({kind:'sentence',text:sentence});\n }\n sections.push({doc_id:d.id,document:d.title,section_id:s.id,section:s.heading,text,parts});\n}\nconst units=sections.flatMap(s=>s.parts.map((p,i)=>({section_id:s.section_id,ordinal:i,...p})));\nreturn [{json:{base,sections,units,collection:'cedar_vale_financial_v1'}}];\n"
+      },
+      "id": "d2f0cd9d-297a-51c0-99a5-286570e591ac",
+      "name": "Configure and load corpus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Edit only the endpoint line; the embedded dataset is entirely fictional.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',encoding_format:'float',input:$json.units.map(u=>u.text)}) }}"
+      },
+      "id": "5a229a97-ed6f-5e7f-84e2-5393f5bccc06",
+      "name": "Embed semantic boundary units",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Select the OpenAI Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst source=$('Configure and load corpus').first().json;\nconst rows=$json.data;\nif(!Array.isArray(rows)||rows.length!==source.units.length) throw new Error('Unexpected embedding response count');\nconst sorted=rows.slice().sort((a,b)=>a.index-b.index);\nif(sorted.some((row,i)=>row.index!==i || !Array.isArray(row.embedding) || row.embedding.length!==1536 || !row.embedding.every(Number.isFinite))) throw new Error('Embedding shape mismatch');\nconst vectors=sorted.map(row=>row.embedding);\n\nconst chunks=[];\nconst cosine=(a,b)=>{let sum=0,aa=0,bb=0;for(let i=0;i<a.length;i++){sum+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i]}return sum/Math.max(1e-12,Math.sqrt(aa*bb))};\nfor(const s of source.sections){\n const put=(strategy,text,number,table=false)=>chunks.push({doc_id:s.doc_id,document:s.document,section_id:s.section_id,section:s.section,strategy,chunk_id:s.section_id+'-'+(strategy==='fixed'?'F':'S')+'-'+String(number).padStart(2,'0'),text,table});\n let i=0;\n for(let start=0;start<s.text.length;start+=400){put('fixed',s.text.substring(start,start+500),++i);if(start+500>=s.text.length)break;}\n let buffer=[],counter=0,length=0,previous=-1;\n const flush=()=>{if(buffer.length){put('semantic',buffer.join(' '),++counter);buffer=[];length=0;previous=-1;}};\n const matching=source.units.map((unit,index)=>({unit,index})).filter(x=>x.unit.section_id===s.section_id);\n for(const {unit,index} of matching){\n   if(unit.kind==='table'){flush();put('semantic',unit.text,++counter,true);continue;}\n   const topicBreak=previous>=0 && length>=180 && cosine(vectors[previous],vectors[index])<0.68;\n   if(buffer.length && (topicBreak||length+unit.text.length>1100))flush();\n   buffer.push(unit.text);length+=unit.text.length+1;previous=index;\n }\n flush();\n}\nreturn [{json:{base:source.base,chunks,collection:source.collection,counts:{fixed:chunks.filter(c=>c.strategy==='fixed').length,semantic:chunks.filter(c=>c.strategy==='semantic').length}}}];\n"
+      },
+      "id": "460ba1e5-0e1b-5239-b16e-62f1ea7f8003",
+      "name": "Create fixed and semantic chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "notes": "Fixed: 500 chars / 100 overlap. Semantic: embedding-based boundaries, table preservation.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',encoding_format:'float',input:$json.chunks.map(c=>c.section+'\\n'+c.text)}) }}"
+      },
+      "id": "e7c42b16-7d9b-5659-8f8d-9bb084ce4530",
+      "name": "Embed final chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "notes": "Select the OpenAI Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c=$('Create fixed and semantic chunks').first().json;\nconst rows=$json.data;\nif(!Array.isArray(rows)||rows.length!==c.chunks.length) throw new Error('Unexpected embedding response count');\nconst sorted=rows.slice().sort((a,b)=>a.index-b.index);\nif(sorted.some((row,i)=>row.index!==i || !Array.isArray(row.embedding) || row.embedding.length!==1536 || !row.embedding.every(Number.isFinite))) throw new Error('Embedding shape mismatch');\nconst vectors=sorted.map(row=>row.embedding);\n\nconst points=c.chunks.map((payload,i)=>({id:i+1,vector:vectors[i],payload:{...payload,version:'cedar-v1',embedding_model:'text-embedding-3-small'}}));\nreturn [{json:{base:c.base,points,counts:c.counts,collection:c.collection}}];\n"
+      },
+      "id": "54acbcda-d6cb-5313-9985-e4b310a4832b",
+      "name": "Build vector records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Configure and load corpus').first().json.base+'/collections/cedar_vale_financial_v1' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({vectors:{size:1536,distance:'Cosine'}}) }}"
+      },
+      "id": "14af267b-d42d-5604-a8a4-191e5d2fd8bd",
+      "name": "Initialize collection",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "notes": "Select the Qdrant Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configure and load corpus').first().json.base+'/collections/cedar_vale_financial_v1' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "1ccb8c43-96df-5cee-8b92-9fa706656c36",
+      "name": "Read collection schema",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        0
+      ],
+      "notes": "Select the Qdrant Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const v=$json.result?.config?.params?.vectors;\nif(v?.size!==1536 || String(v?.distance).toLowerCase()!=='cosine')throw new Error('Collection schema mismatch');\nreturn [{json:$('Build vector records').first().json}];"
+      },
+      "id": "6221fb2e-65e0-553d-bd1e-8c24383c3ca8",
+      "name": "Check schema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Configure and load corpus').first().json.base+'/collections/cedar_vale_financial_v1/points?wait=true' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({points:$json.points}) }}"
+      },
+      "id": "762aafa8-532b-5bc2-9f58-309145c6d9e3",
+      "name": "Upsert vectors",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        0
+      ],
+      "notes": "Select the Qdrant Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configure and load corpus').first().json.base+'/collections/cedar_vale_financial_v1/points/count' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({exact:true,filter:{must:[{key:'strategy',match:{value:'fixed'}}]}}) }}"
+      },
+      "id": "9a663490-4cab-5fbe-b546-90bb767fc3ec",
+      "name": "Count fixed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        0
+      ],
+      "notes": "Select the Qdrant Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configure and load corpus').first().json.base+'/collections/cedar_vale_financial_v1/points/count' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({exact:true,filter:{must:[{key:'strategy',match:{value:'semantic'}}]}}) }}"
+      },
+      "id": "ec5bd0a2-5cb6-576c-a08f-ca343d9eac85",
+      "name": "Count semantic",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        0
+      ],
+      "notes": "Select the Qdrant Header Auth credential.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const expected=$('Build vector records').first().json.counts;\nconst observed={fixed:$('Count fixed').first().json.result?.count,semantic:$json.result?.count};\nif(expected.fixed!==observed.fixed||expected.semantic!==observed.semantic)throw new Error('Index contains unexpected or missing vectors. Use a fresh versioned collection for changed data.');\nreturn [{json:{status:'indexed',documents:3,sections:12,collection:'cedar_vale_financial_v1',embedding_dimension:1536,expected,observed}}];"
+      },
+      "id": "1301a1bb-0e43-5d1a-9693-ead98e1b5705",
+      "name": "Verify index",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual ingest": {
+      "main": [
+        [
+          {
+            "node": "Configure and load corpus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure and load corpus": {
+      "main": [
+        [
+          {
+            "node": "Embed semantic boundary units",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed semantic boundary units": {
+      "main": [
+        [
+          {
+            "node": "Create fixed and semantic chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create fixed and semantic chunks": {
+      "main": [
+        [
+          {
+            "node": "Embed final chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed final chunks": {
+      "main": [
+        [
+          {
+            "node": "Build vector records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build vector records": {
+      "main": [
+        [
+          {
+            "node": "Initialize collection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize collection": {
+      "main": [
+        [
+          {
+            "node": "Read collection schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read collection schema": {
+      "main": [
+        [
+          {
+            "node": "Check schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check schema": {
+      "main": [
+        [
+          {
+            "node": "Upsert vectors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert vectors": {
+      "main": [
+        [
+          {
+            "node": "Count fixed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count fixed": {
+      "main": [
+        [
+          {
+            "node": "Count semantic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count semantic": {
+      "main": [
+        [
+          {
+            "node": "Verify index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

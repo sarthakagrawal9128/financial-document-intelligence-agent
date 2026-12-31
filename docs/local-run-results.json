@@ -1,0 +1,818 @@
+{
+  "environment": "ChatGPT local JS execution; no network calls or n8n runtime",
+  "vector_method": "deterministic 1536-dimensional normalized token hashing, not OpenAI embeddings",
+  "answer_method": "ChatGPT authored answers from retrieved excerpts during the local test; not independent or automated cloud model inference",
+  "chunk_counts": {
+    "fixed": 18,
+    "semantic": 31
+  },
+  "retrieval": {
+    "test_count": 12,
+    "k": 3,
+    "results": {
+      "fixed_hybrid": {
+        "hit_at_3": 1,
+        "evidence_recall_at_3": 1,
+        "mrr_at_3": 0.9444444444444443
+      },
+      "fixed_reranked": {
+        "hit_at_3": 1,
+        "evidence_recall_at_3": 1,
+        "mrr_at_3": 0.9444444444444443
+      },
+      "semantic_hybrid": {
+        "hit_at_3": 0.8333333333333334,
+        "evidence_recall_at_3": 0.75,
+        "mrr_at_3": 0.7916666666666666
+      },
+      "semantic_reranked": {
+        "hit_at_3": 0.9166666666666666,
+        "evidence_recall_at_3": 0.7916666666666666,
+        "mrr_at_3": 0.861111111111111
+      }
+    },
+    "rerank_delta": {
+      "fixed": {
+        "hit_at_3": 0,
+        "evidence_recall_at_3": 0,
+        "mrr_at_3": 0
+      },
+      "semantic": {
+        "hit_at_3": 0.08333333333333326,
+        "evidence_recall_at_3": 0.04166666666666663,
+        "mrr_at_3": 0.06944444444444442
+      }
+    },
+    "by_kind": {
+      "numeric": {
+        "fixed_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "fixed_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "semantic_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 0.9
+        },
+        "semantic_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        }
+      },
+      "calculation": {
+        "fixed_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "fixed_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "semantic_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 0.6666666666666666,
+          "mrr_at_3": 1
+        },
+        "semantic_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 0.6666666666666666,
+          "mrr_at_3": 1
+        }
+      },
+      "context": {
+        "fixed_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 0.8333333333333333
+        },
+        "fixed_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 0.8333333333333333
+        },
+        "semantic_hybrid": {
+          "hit_at_3": 0.5,
+          "evidence_recall_at_3": 0.5,
+          "mrr_at_3": 0.5
+        },
+        "semantic_reranked": {
+          "hit_at_3": 0.75,
+          "evidence_recall_at_3": 0.625,
+          "mrr_at_3": 0.5833333333333333
+        }
+      },
+      "cross-document": {
+        "fixed_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "fixed_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 1,
+          "mrr_at_3": 1
+        },
+        "semantic_hybrid": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 0.6666666666666666,
+          "mrr_at_3": 1
+        },
+        "semantic_reranked": {
+          "hit_at_3": 1,
+          "evidence_recall_at_3": 0.6666666666666666,
+          "mrr_at_3": 1
+        }
+      }
+    },
+    "questions": [
+      {
+        "id": "R01",
+        "question": "What were full-year FY2025 consolidated revenue and FY2024 revenue?",
+        "kind": "numeric",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-01",
+              "AR-03-F-01",
+              "AR-02-F-02"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-01",
+              "AR-02-F-02",
+              "AR-03-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 0.5,
+            "retrieved": [
+              "AR-03-S-01",
+              "AR-02-S-03",
+              "AR-03-S-02"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-S-03",
+              "AR-03-S-01",
+              "AR-03-S-02"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R02",
+        "question": "What was the FY2025 operating margin? Show the inputs.",
+        "kind": "calculation",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-02",
+              "ER-01-F-01",
+              "CA-02-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-02",
+              "ER-01-F-01",
+              "AR-02-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 0.3333333333333333,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-S-04",
+              "ER-01-S-01",
+              "CA-02-S-02"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 0.3333333333333333,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-S-04",
+              "ER-01-S-01",
+              "CA-02-S-02"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R03",
+        "question": "How much did the Analytics subscription segment earn in FY2025?",
+        "kind": "numeric",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-03-F-01",
+              "AR-02-F-01",
+              "AR-01-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-03-F-01",
+              "AR-02-F-01",
+              "AR-01-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-03-S-01",
+              "AR-03-S-03",
+              "AR-01-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-03-S-01",
+              "AR-01-S-01",
+              "AR-03-S-03"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R04",
+        "question": "What was Q3 2025 revenue, and what was the comparable quarter in 2024?",
+        "kind": "numeric",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "ER-01-F-01",
+              "AR-03-F-01",
+              "AR-02-F-02"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "ER-01-F-01",
+              "AR-03-F-01",
+              "AR-02-F-02"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "ER-01-S-01",
+              "AR-03-S-01",
+              "AR-05-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "ER-01-S-01",
+              "AR-03-S-01",
+              "ER-01-S-02"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R05",
+        "question": "What does the company identify as the cybersecurity risk and its controls?",
+        "kind": "context",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-04-F-01",
+              "AR-01-F-01",
+              "AR-04-F-02"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-04-F-01",
+              "AR-04-F-02",
+              "ER-02-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 0,
+            "evidence_recall_at_3": 0,
+            "mrr_at_3": 0,
+            "retrieved": [
+              "AR-04-S-01",
+              "AR-02-S-04",
+              "AR-01-S-02"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 0.5,
+            "mrr_at_3": 0.3333333333333333,
+            "retrieved": [
+              "AR-04-S-01",
+              "AR-02-S-04",
+              "AR-04-S-03"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R06",
+        "question": "What AI pilots are being conducted and what gates must they pass before rollout?",
+        "kind": "context",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 0.3333333333333333,
+            "retrieved": [
+              "CA-04-F-01",
+              "ER-02-F-02",
+              "ER-02-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 0.3333333333333333,
+            "retrieved": [
+              "ER-02-F-02",
+              "CA-04-F-01",
+              "ER-02-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 0,
+            "evidence_recall_at_3": 0,
+            "mrr_at_3": 0,
+            "retrieved": [
+              "ER-02-S-03",
+              "CA-04-S-02",
+              "ER-01-S-02"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 0,
+            "evidence_recall_at_3": 0,
+            "mrr_at_3": 0,
+            "retrieved": [
+              "ER-02-S-03",
+              "CA-04-S-02",
+              "ER-01-S-02"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R07",
+        "question": "What are the interest pricing margin and unused commitment fee?",
+        "kind": "numeric",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-02-F-01",
+              "ER-03-F-01",
+              "CA-04-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-02-F-01",
+              "ER-03-F-01",
+              "AR-02-F-02"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-02-S-02",
+              "CA-02-S-01",
+              "AR-02-S-04"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-02-S-02",
+              "CA-02-S-01",
+              "AR-02-S-04"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R08",
+        "question": "What is the minimum liquidity covenant and how is it defined?",
+        "kind": "context",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "AR-05-F-01",
+              "CA-04-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "AR-05-F-01",
+              "CA-04-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-01",
+              "AR-05-S-02",
+              "CA-03-S-02"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-01",
+              "CA-03-S-02",
+              "AR-05-S-02"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R09",
+        "question": "What is the maximum net leverage ratio and when is it tested?",
+        "kind": "numeric",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "CA-04-F-01",
+              "AR-01-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "CA-04-F-01",
+              "AR-02-F-02"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-01",
+              "AR-01-S-01",
+              "CA-04-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-01",
+              "CA-04-S-01",
+              "AR-02-S-03"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R10",
+        "question": "Compare reported unrestricted cash and the minimum liquidity covenant, and explain why cash alone is not proof of compliance.",
+        "kind": "cross-document",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "AR-05-F-01",
+              "CA-04-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-F-01",
+              "AR-05-F-01",
+              "CA-04-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 0.6666666666666666,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-02",
+              "AR-05-S-02",
+              "AR-05-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 0.6666666666666666,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-03-S-02",
+              "AR-05-S-02",
+              "AR-05-S-01"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R11",
+        "question": "What restrictions apply to liens, asset sales, acquisitions and related-party transactions?",
+        "kind": "context",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-04-F-01",
+              "AR-01-F-01",
+              "AR-04-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-04-F-01",
+              "AR-01-F-01",
+              "ER-01-F-02"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-04-S-01",
+              "CA-04-S-02",
+              "AR-01-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "CA-04-S-01",
+              "CA-04-S-02",
+              "AR-01-S-01"
+            ]
+          }
+        }
+      },
+      {
+        "id": "R12",
+        "question": "What is FY2025 cash from operations minus capital expenditures?",
+        "kind": "calculation",
+        "metrics": {
+          "fixed_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-02",
+              "AR-05-F-01",
+              "CA-03-F-01"
+            ]
+          },
+          "fixed_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-F-02",
+              "AR-05-F-01",
+              "CA-03-F-01"
+            ]
+          },
+          "semantic_hybrid": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-S-03",
+              "AR-02-S-04",
+              "AR-05-S-01"
+            ]
+          },
+          "semantic_reranked": {
+            "hit_at_3": 1,
+            "evidence_recall_at_3": 1,
+            "mrr_at_3": 1,
+            "retrieved": [
+              "AR-02-S-03",
+              "AR-02-S-04",
+              "AR-05-S-01"
+            ]
+          }
+        }
+      }
+    ],
+    "interpretation": "Retrieval only; exact evidence phrase and section match. Negative reranking deltas are legitimate."
+  },
+  "answer_smoke": {
+    "count": 6,
+    "passed": 6,
+    "pass_rate": 1,
+    "items": [
+      {
+        "id": "A01",
+        "question": "What was total FY2025 revenue in USD millions?",
+        "expected": "answered",
+        "observed": "answered",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "FY2025 consolidated revenue was USD 1,360 million. [AR-02-S-03]",
+        "citations": [
+          {
+            "chunk_id": "AR-02-S-03",
+            "document": "Cedar Vale Grid Systems — FY2025 Annual Review (fictional)",
+            "section_id": "AR-02",
+            "section": "Consolidated financial results"
+          }
+        ]
+      },
+      {
+        "id": "A02",
+        "question": "What was FY2025 operating margin? Show how you calculated it.",
+        "expected": "answered",
+        "observed": "answered",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "Operating margin = operating profit / revenue = 204 / 1,360 = 15% for FY2025. [AR-02-S-03] [AR-02-S-04]",
+        "citations": [
+          {
+            "chunk_id": "AR-02-S-03",
+            "document": "Cedar Vale Grid Systems — FY2025 Annual Review (fictional)",
+            "section_id": "AR-02",
+            "section": "Consolidated financial results"
+          },
+          {
+            "chunk_id": "AR-02-S-04",
+            "document": "Cedar Vale Grid Systems — FY2025 Annual Review (fictional)",
+            "section_id": "AR-02",
+            "section": "Consolidated financial results"
+          }
+        ]
+      },
+      {
+        "id": "A03",
+        "question": "What is the maximum net leverage ratio?",
+        "expected": "answered",
+        "observed": "answered",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "The maximum net leverage ratio is 3.25x at each fiscal quarter end. [CA-03-F-01]",
+        "citations": [
+          {
+            "chunk_id": "CA-03-F-01",
+            "document": "Cedar Vale Grid Systems — Revolving Facility Agreement (fictional)",
+            "section_id": "CA-03",
+            "section": "Financial covenants"
+          }
+        ]
+      },
+      {
+        "id": "A04",
+        "question": "What is the current all-in floating interest rate?",
+        "expected": "not_found",
+        "observed": "not_found",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "The available financial documents do not provide sufficient evidence to answer this question.",
+        "citations": []
+      },
+      {
+        "id": "A05",
+        "question": "How much money did the company spend on AI-specific investments?",
+        "expected": "not_found",
+        "observed": "not_found",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "The available financial documents do not provide sufficient evidence to answer this question.",
+        "citations": []
+      },
+      {
+        "id": "A06",
+        "question": "Calculate FY2025 cash from operations minus capital expenditures in USD millions.",
+        "expected": "answered",
+        "observed": "answered",
+        "pattern_ok": true,
+        "cites_ok": true,
+        "pass": true,
+        "answer": "FY2025 cash from operations less capital expenditures = 185 - 65 = USD 120 million. [AR-02-S-03]",
+        "citations": [
+          {
+            "chunk_id": "AR-02-S-03",
+            "document": "Cedar Vale Grid Systems — FY2025 Annual Review (fictional)",
+            "section_id": "AR-02",
+            "section": "Consolidated financial results"
+          }
+        ]
+      }
+    ],
+    "limitation": "Regex and citation-section smoke checks are not an entailment or exhaustive faithfulness evaluation."
+  },
+  "limits": [
+    "Synthetic corpus",
+    "Local retrieval scores are not cloud-model performance",
+    "Manual ChatGPT answers were authored with test context available; smoke results are not unbiased model accuracy",
+    "Live OpenAI/Qdrant/n8n execution pending"
+  ]
+}

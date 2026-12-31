@@ -1,0 +1,80 @@
+[
+  {
+    "id": "annual",
+    "title": "Cedar Vale Grid Systems — FY2025 Annual Review (fictional)",
+    "sections": [
+      {
+        "id": "AR-01",
+        "heading": "Business and revenue recognition",
+        "text": "Cedar Vale Grid Systems is a fictional supplier of industrial grid monitoring equipment and recurring analytics subscriptions. Hardware sales are recognized when control transfers to the customer; subscription revenue is recognized over the contractual service term. Field maintenance contracts include installation and scheduled inspections. The customer base consists of utilities, industrial operators and independent power producers. The company reports in US dollars and uses a calendar fiscal year. This teaching case is not an audited filing."
+      },
+      {
+        "id": "AR-02",
+        "heading": "Consolidated financial results",
+        "text": "The following financial statements use USD millions, except where indicated. Both periods are full calendar fiscal years. Management attributes revenue growth to grid hardware replacements and stronger subscription renewals. Freight normalization improved cost efficiency, partially offset by higher engineering payroll. The table excludes the separately reported three-month interim results.\n\n| USD millions | FY2025 | FY2024 |\n|---|---:|---:|\n| Revenue | 1,360 | 1,200 |\n| Cost of revenue | 816 | 750 |\n| Gross profit | 544 | 450 |\n| Operating profit | 204 | 168 |\n| Net income | 139 | 112 |\n| Cash from operations | 185 | 160 |\n| Capital expenditures | 65 | 54 |\n\nThe company defines operating margin as operating profit divided by revenue. Cash from operations and capital expenditures are reported separately; any derived free cash flow must explicitly state the formula."
+      },
+      {
+        "id": "AR-03",
+        "heading": "Segment mix and recurring revenue",
+        "text": "FY2025 Equipment segment revenue was $910 million, Analytics subscription revenue was $290 million, and Field Services revenue was $160 million. Equipment demand reflects utility upgrade projects. Analytics renewals depend on customer usage and contract retention. Field Services includes installation, field calibration and planned inspections. These segments reconcile to consolidated revenue. The document does not provide segment operating margins, so they cannot be inferred from revenue mix alone."
+      },
+      {
+        "id": "AR-04",
+        "heading": "Risk disclosures",
+        "text": "Component shortages may delay hardware deliveries and increase procurement costs. Dependence on specialized semiconductor suppliers exposes the company to concentrated sourcing risk. Management maintains buffer inventories and qualified alternative vendors, although neither fully eliminates delays.\n\nA cyber incident could disrupt remote monitoring and allow unauthorized access to utility operational data. Security controls include segmented networks, access reviews and incident response drills. Customers may impose contractual remedies if uptime commitments are not met.\n\nUtility regulatory approvals can postpone capital projects. Major customer budget cuts could also slow equipment orders. The company has no guaranteed protection against these timing risks."
+      },
+      {
+        "id": "AR-05",
+        "heading": "Liquidity and commitments",
+        "text": "Unrestricted cash was $178 million on December 31, 2025. Capital allocation priorities include working capital, sustaining capital expenditure, and investment in software capabilities. Outstanding debt is distinct from the committed borrowing capacity. Restricted cash is excluded from unrestricted cash. Financing covenants are measured using definitions in the credit agreement rather than ordinary balance-sheet measures."
+      }
+    ]
+  },
+  {
+    "id": "earnings",
+    "title": "Cedar Vale Grid Systems — Q3 2025 Earnings Briefing (fictional)",
+    "sections": [
+      {
+        "id": "ER-01",
+        "heading": "Interim financial performance",
+        "text": "For the three months ended September 30, 2025, quarterly revenue was $345 million versus $310 million in Q3 2024. Quarterly operating profit was $49 million. Subscription renewal performance supported growth while one large equipment shipment shifted into the fourth quarter. These numbers are quarterly and must not be substituted for annual figures.\n\nManagement reports a Q3 2025 annualized subscription retention rate of 93%, defined as retained recurring revenue from the prior-year customer cohort before expansion sales."
+      },
+      {
+        "id": "ER-02",
+        "heading": "Technology modernization",
+        "text": "Management is piloting edge-based fault detection to identify abnormal transformer conditions before scheduled maintenance visits. A second initiative uses forecasting models to predict parts requirements for regional service teams. Deployment requires customer consent, security sign-off, and validation against historical outage records. Early pilot observations suggest faster triage, but no quantified savings or AI-specific investment amount has been disclosed.\n\nManagement will review false-positive rates, device compatibility and field technician adoption before expanding rollout."
+      },
+      {
+        "id": "ER-03",
+        "heading": "Forward outlook",
+        "text": "The order book is sensitive to the timing of multi-year utility procurement. Management expects a stronger software mix over time but has not disclosed a numeric FY2026 revenue target. Higher interest expense and commodity costs could pressure operating results. The company is prioritizing service reliability and renewals rather than near-term price reductions."
+      }
+    ]
+  },
+  {
+    "id": "credit",
+    "title": "Cedar Vale Grid Systems — Revolving Facility Agreement (fictional)",
+    "sections": [
+      {
+        "id": "CA-01",
+        "heading": "Facility and maturity",
+        "text": "The fictional agreement establishes a $250 million revolving credit facility. The contractual maturity date is March 31, 2031. Drawdowns require customary borrower representations and no continuing default. Borrowing capacity is not equivalent to cash on hand. This agreement is a synthetic example, not an executed legal instrument."
+      },
+      {
+        "id": "CA-02",
+        "heading": "Interest and fees",
+        "text": "Outstanding borrowings accrue interest at Term SOFR plus 1.60 percentage points (160 basis points). Interest changes with the floating benchmark; the current benchmark level is not provided here. Unused commitments incur a 0.30% annual commitment fee. Interest is payable at the end of each agreed interest period, and the pricing margin is distinct from the fee on unused commitments."
+      },
+      {
+        "id": "CA-03",
+        "heading": "Financial covenants",
+        "text": "At each fiscal quarter end, the maximum net leverage ratio is 3.25x. The ratio is tested using agreement-defined net debt and adjusted EBITDA. The borrower must also maintain at least $60 million of minimum liquidity. Minimum liquidity means unrestricted cash plus eligible undrawn revolving availability. Ordinary cash alone does not establish full covenant compliance. Compliance certificates must accompany quarterly financial reports, subject to the agreement's delivery schedule."
+      },
+      {
+        "id": "CA-04",
+        "heading": "Restrictions and remedies",
+        "text": "Additional liens and secured borrowing are permitted only under specified exceptions. Asset sales and distributions are subject to defined baskets and financial tests. Acquisitions require satisfaction of applicable leverage and no-default conditions. Related-party transactions must be conducted on commercially reasonable terms. The fixture does not quantify the baskets, and a transaction cannot be approved based on this summary alone."
+      }
+    ]
+  }
+]
