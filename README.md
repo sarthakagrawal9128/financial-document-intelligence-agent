@@ -2,7 +2,7 @@
 
 An original, cloud-first financial retrieval-augmented generation (RAG) project for answering questions over financial disclosures, earnings commentary and credit agreements. The application demonstrates how chunking, retrieval and evidence reranking change the reliability of financial-document Q&A. All three n8n workflows are generated specifically for this project. No course solution, other repository or third-party dataset is included.
 
-**Status:** independently implemented and offline-tested; live n8n Cloud, OpenAI and Qdrant execution has not yet been performed. The actual cloud benchmark metrics will be generated only after cloud configuration. A reproducible local retrieval-only proxy and manual ChatGPT-assisted answer checks are in [local run results](docs/local-run-results.json). They are not cloud performance.
+**Status:** independently implemented and offline-tested; live n8n Cloud, OpenRouter and Qdrant execution has not yet been performed. The actual cloud benchmark metrics will be generated only after cloud configuration. A reproducible local retrieval-only proxy and manual ChatGPT-assisted answer checks are in [local run results](docs/local-run-results.json). They are not cloud performance.
 
 ## 1. What we are building
 
@@ -15,7 +15,7 @@ The initial corpus is three original, fictional Cedar Vale Grid Systems document
 ```mermaid
 flowchart TD
   D[Original financial documents] --> S[Clean and segment by section]
-  S --> E[OpenAI segment embeddings]
+  S --> E[Free OpenRouter segment embeddings]
   E --> F[Fixed 500-character chunks]
   E --> M[Semantic boundaries and intact tables]
   F --> I[Embed both variants]
@@ -35,7 +35,7 @@ flowchart TD
 | Service | Role |
 |---|---|
 | n8n Cloud | Workflow orchestration, editor chat, protected endpoint |
-| OpenAI API | text-embedding-3-small (1536 dimensions), gpt-5.4-mini for structured answers |
+| OpenRouter free variants | `nvidia/nemotron-3.5-embed-1b:free` (2048 dimensions), `openai/gpt-oss-120b:free` for structured answers |
 | Qdrant Cloud | Persistent cosine vector search plus source metadata |
 | GitHub | Source control and submission assets |
 
@@ -43,10 +43,10 @@ No local Docker, Python installation, terminal commands or GPU are needed to **u
 
 ## 3. Set up the cloud services
 
-1. Sign in or sign up at [n8n Cloud](https://n8n.io/cloud/). Create an instance using the available trial or plan.
+1. Sign in or sign up at [n8n Cloud](https://n8n.io/cloud/). Use the existing free trial only. n8n Cloud does not have a permanent free plan; after the trial, do not subscribe unless you later explicitly choose to pay.
 2. Sign in to [Qdrant Cloud](https://cloud.qdrant.io/). Create a free-tier cluster if available. Copy its **HTTPS cluster endpoint** (including port 6333 if provided), and create a database API key with write permission for ingestion. The free tier is intended for testing; review its inactivity and retention conditions in the console.
-3. Sign in to [OpenAI Platform](https://platform.openai.com/api-keys). Create a project API key with access to the embedding and chat model. Configure API billing as required. API use is billed separately from ChatGPT subscriptions; keep usage/budget limits appropriate to the project.
-4. Generate a separate long random secret in your password manager for the Financial Agent Webhook. Do not reuse the Qdrant or OpenAI key.
+3. Sign in to [OpenRouter](https://openrouter.ai/keys). Create an API key in an unfunded account with no payment method, no credit purchases and no auto-top-up. Do not use a funded account or any paid models. Both model IDs end in `:free`; requests have zero-price routing caps and no paid-model fallback. If free capacity or quota runs out, stop and retry later; never add credits. The NVIDIA free endpoint may retain inputs, so use this fictional fixture only.
+4. Generate a separate long random secret in your password manager for the Financial Agent Webhook. Do not reuse the Qdrant or OpenRouter key.
 
 Keep every secret in n8n Credentials, not in GitHub, Code nodes, URLs, screenshots, exported JSON, or chat.
 
@@ -56,7 +56,7 @@ In your n8n project, create three **Header Auth** credentials (exact display nam
 
 | Credential display name | Header name | Header value |
 |---|---|---|
-| OpenAI | Authorization | Bearer YOUR_OPENAI_API_KEY |
+| Financial Agent OpenRouter Free | Authorization | Bearer YOUR_OPENROUTER_API_KEY |
 | Qdrant | api-key | YOUR_QDRANT_DATABASE_KEY |
 | Financial Agent Webhook | X-Financial-Agent-Key | YOUR_RANDOM_WEBHOOK_SECRET |
 
@@ -67,10 +67,10 @@ For an HTTP Request node, select **Authentication â†’ Generic Credential Type â†
 1. Open the workflow canvas in n8n Cloud, use its workflow menu and select Import JSON (or Import from File, depending on the version).
 2. Select `workflows/01-index-documents.json`.
 3. Open **Configure and load corpus**. Replace only the placeholder endpoint with your exact Qdrant HTTPS cluster endpoint. Leave the collection name and version unchanged.
-4. Bind the OpenAI credential on **Embed semantic boundary units** and **Embed final chunks**.
+4. Bind the Financial Agent OpenRouter Free credential on **Embed semantic boundary units** and **Embed final chunks**.
 5. Bind the Qdrant credential on **Initialize collection**, **Read collection schema**, **Upsert vectors**, **Count fixed**, and **Count semantic**.
-6. Save and execute the workflow manually. The last node, **Verify index**, must return `status: indexed`, the embedding dimension 1536, and matching expected/observed counts for both strategies.
-7. Open Qdrant's cluster UI and verify that `cedar_vale_financial_v1` contains the indexed vectors.
+6. Save and execute the workflow manually. The last node, **Verify index**, must return `status: indexed`, the embedding dimension 2048, and matching expected/observed counts for both strategies.
+7. Open Qdrant's cluster UI and verify that `cedar_vale_financial_free_v1` contains the indexed vectors.
 
 The workflow creates the collection if needed and checks schema prior to upsert. On a changed corpus, chunk settings or embedding model, use a newly versioned collection consistently across ingestion and query. The unchanged fixture uses repeatable IDs. No workflow performs a destructive collection reset. Ingestion is not a generic PDF parser: documents are initially preloaded as clean text/Markdown.
 
@@ -78,7 +78,7 @@ The workflow creates the collection if needed and checks schema prior to upsert.
 
 1. Import `workflows/02-document-intelligence-agent.json`.
 2. Open **Configure query** and set the same Qdrant endpoint.
-3. Bind OpenAI to **Embed query** and **Draft cited financial answer**.
+3. Bind Financial Agent OpenRouter Free to **Embed query** and **Draft cited financial answer**.
 4. Bind Qdrant to **Dense fixed retrieval**, **Dense semantic retrieval**, **Scan lexical corpus**.
 5. Bind the separate Financial Agent Webhook credential to **Authenticated query webhook**.
 6. Keep the chat in private/editor mode for development. Save and use the editor's chat to ask:
@@ -108,7 +108,7 @@ Authorization: send the X-Financial-Agent-Key header securely from the client. S
 1. Import `workflows/03-evaluate-and-compare.json`.
 2. In **Request retrieval rankings** and **Request financial answers**, replace their placeholder URLs with the production URL of workflow 02.
 3. In both nodes bind the same Financial Agent Webhook credential used by workflow 02.
-4. Execute the benchmark manually. It sends 12 retrieval cases plus six answer smoke cases, increasing n8n and model usage. The last node returns a JSON report.
+4. Execute the benchmark manually. It sends 12 retrieval cases plus six answer smoke cases, increasing n8n and model usage. The last node returns a JSON report. The request batches are paced to reduce free-tier rate-limit errors; a trial timeout or 429 should be treated as a failed test, not an invitation to upgrade.
 5. Compare four retrieval variants (same top-K budget and equal dense/lexical candidate limits):
 
 | Chunk strategy | Baseline | Reranked |
@@ -143,4 +143,4 @@ From this new project's folder, `python3 build_workflows.py` regenerates the ini
 - [ ] Five-minute demo: ingest/index, answer questions, show citation and abstention, compare retrieval results.
 - [ ] Public source repository contains no API keys or proprietary material.
 
-API references: [n8n import/export](https://docs.n8n.io/workflows/export-import/), [n8n webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/), [Qdrant Cloud quickstart](https://qdrant.tech/documentation/cloud-quickstart/), [OpenAI embeddings](https://developers.openai.com/api/docs/guides/embeddings), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+API references: [n8n import/export](https://docs.n8n.io/workflows/export-import/), [n8n webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/), [Qdrant Cloud quickstart](https://qdrant.tech/documentation/cloud-quickstart/), [OpenRouter free variants](https://openrouter.ai/docs/guides/routing/model-variants/free), [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).

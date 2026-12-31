@@ -7,7 +7,7 @@ Compare fixed-size with semantic, table-aware chunking and measure the effect of
 ## Experiment setup
 
 - Corpus: original, fictional Cedar Vale Grid Systems annual review, Q3 earnings briefing and revolving facility agreement (12 sections).
-- Embedding: text-embedding-3-small, 1536 dimensions.
+- Embedding: nvidia/nemotron-3.5-embed-1b:free, 2048 dimensions.
 - Candidate budget: dense top-8 and independent BM25 top-8, reciprocal rank fusion.
 - Evaluation K: 3.
 - Test scope: 12 retrieval cases, six end-to-end smoke cases (including two missing-information cases).

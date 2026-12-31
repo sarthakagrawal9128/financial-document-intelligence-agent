@@ -1,6 +1,6 @@
 # ChatGPT workspace local run
 
-The implementation was executed locally without opening a browser, using the original synthetic corpus, a deterministic normalized token-hash vector proxy in 1536 dimensions, in-memory vector search and the exact same chunking, hybrid fusion, reranking and benchmark scoring logic as the n8n workflows. No OpenAI, Qdrant or n8n Cloud request was issued.
+Historical proxy run before the free-only migration: the implementation was executed locally without opening a browser, using the original synthetic corpus, a deterministic normalized token-hash vector proxy in 1536 dimensions, in-memory vector search and the exact same chunking, hybrid fusion, reranking and benchmark scoring logic as the n8n workflows. No OpenAI, Qdrant or n8n Cloud request was issued.
 
 ## Measured local retrieval proxy
 
@@ -11,7 +11,7 @@ The implementation was executed locally without opening a browser, using the ori
 | Semantic / hybrid | 83.3% | 75.0% | 79.2% |
 | Semantic / reranked | 91.7% | 79.2% | 86.1% |
 
-Semantic reranking improved local Hit@3 by 8.3 percentage points and evidence recall by 4.2 points, but fixed chunking was stronger on this small synthetic corpus under the hash-vector proxy. That is not a claim about actual OpenAI embeddings, which may produce different semantic boundaries and retrieval results. Report the live result separately once deployed.
+Semantic reranking improved local Hit@3 by 8.3 percentage points and evidence recall by 4.2 points, but fixed chunking was stronger on this small synthetic corpus under the hash-vector proxy. That is not a claim about the current NVIDIA free embedding model, which may produce different semantic boundaries and retrieval results. Report the live result separately once deployed.
 
 ## Local answer examples
 

@@ -35,10 +35,10 @@ function exp(w,n,key,input={}){
 }
 // Deterministic fake embeddings only. Never report resulting scores as measured performance.
 function fakeVec(text){
- const a=Array(1536).fill(0);
+ const a=Array(2048).fill(0);
  for(const token of String(text).toLowerCase().match(/[a-z0-9]+/g)||[]){
   let hash=0; for(const c of token)hash=(Math.imul(hash,33)+c.charCodeAt(0))>>>0;
-  a[hash%1536]++;
+  a[hash%2048]++;
  }
  const norm=Math.sqrt(a.reduce((x,y)=>x+y*y,0))||1;
  return a.map(v=>v/norm);
@@ -52,7 +52,7 @@ const chunk=memory['Create fixed and semantic chunks']=run(ing,'Create fixed and
 const eb2=JSON.parse(exp(ing,'Embed final chunks','jsonBody',chunk));
 const records=memory['Build vector records']=run(ing,'Build vector records',fakeEmbed(eb2.input))[0];
 assert.equal(source.sections.length,12);
-assert.equal(run(ing,'Check schema',{result:{config:{params:{vectors:{size:1536,distance:'Cosine'}}}}})[0].points.length,records.points.length);
+assert.equal(run(ing,'Check schema',{result:{config:{params:{vectors:{size:2048,distance:'Cosine'}}}}})[0].points.length,records.points.length);
 const wrongSchema={result:{config:{params:{vectors:{size:768,distance:'Cosine'}}}}};
 assert.throws(()=>run(ing,'Check schema',wrongSchema));
 memory['Count fixed']={result:{count:records.counts.fixed}};
@@ -89,6 +89,14 @@ const ctx=queryMock(gold[0].question,'answer');
 assert.throws(()=>run(query,'Hybrid fusion and evidence rerank',{result:{...scroll.result,next_page_offset:1}}));
 const body=JSON.parse(exp(query,'Draft cited financial answer','jsonBody',ctx));
 assert.equal(body.response_format.json_schema.strict,true);
+assert.equal(body.model,'openai/gpt-oss-120b:free');
+assert.equal(body.provider.max_price.prompt,0);
+assert.equal(body.provider.max_price.completion,0);
+assert.equal(body.provider.max_price.request,0);
+assert.equal(body.provider.require_parameters,true);
+for(const e of [eb1,eb2]){assert.equal(e.model,'nvidia/nemotron-3.5-embed-1b:free');assert.equal(e.provider.max_price.prompt,0);assert(!e.models);}
+for(const w of flows) for(const n of w.nodes) if(n.parameters.url?.startsWith('https://')) assert(n.parameters.url.startsWith('https://openrouter.ai/api/v1/')||n.parameters.url.startsWith('https://configure-your-n8n.invalid/'));
+assert(!body.models && !body.plugins);
 const id=ctx.evidence[0].chunk_id;
 const fmt=a=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(a)}}]});
 assert.equal(run(query,'Check citations and format',fmt({status:'answered',answer:'Synthetic test ['+id+']',citations:[id]}))[0].status,'answered');
