@@ -1,5 +1,11 @@
 # Financial Document Intelligence Agent
 
+[Open Finfolio](https://sarthakagrawal9128.github.io/financial-document-intelligence-agent/) · [Watch the 41-second demo](https://sarthakagrawal9128.github.io/financial-document-intelligence-agent/Finfolio-demo.mp4) · [Technical architecture and operating guide](docs/technical-guide.md) · [Download the MP4](https://raw.githubusercontent.com/sarthakagrawal9128/financial-document-intelligence-agent/main/docs/Finfolio-demo.mp4)
+
+**Public reader** — Select a PDF, DOCX, CSV or TXT file up to 10 MB, or open the built-in sample. Search for **operating margin** and select a match to highlight the source. Processing stays in the browser. [Frontend code and bundled libraries](https://github.com/sarthakagrawal9128/financial-document-intelligence-agent/tree/gh-pages) live on the GitHub Pages branch.
+
+**Private cloud agent** — The workflows below answer questions over an indexed fictional corpus. Browser uploads do not enter n8n or Qdrant. The reported benchmark evaluates the private workflows.
+
 An original, cloud-first financial retrieval-augmented generation (RAG) project for answering questions over financial disclosures, earnings commentary and credit agreements. The application demonstrates how chunking, retrieval and evidence reranking change the reliability of financial-document Q&A. All three n8n workflows are generated specifically for this project. No course solution, other repository or third-party dataset is included.
 
 **Verified on n8n Cloud, 2026-12-31 at 08:04:39 UTC.** The 18-request run completed in 62.428 seconds on three fictional documents. All four retrieval variants improved from 11/12 to 12/12 Hit@3. Evidence recall at three reached 100% for each. Mean reciprocal rank rose from 0.9583 before reranking to 1.0 after reranking on both chunk sets. All six GPT answer checks passed, including two abstentions and the USD millions format. The prior run passed 5/6. These are development examples. Performance on unseen reports remains unmeasured. Use retrieval-only mode to avoid model charges.
@@ -88,7 +94,7 @@ The workflow creates the collection if needed and checks schema prior to upsert.
    - What is the AI-specific investment amount? Expected: not found.
 7. Verify the output has correct period/units and that each cited section supports the claim. A citation ID validator checks which retrieved excerpts were cited; it cannot establish factual entailment.
 
-Publish/activate workflow 02 after successful testing. In the webhook node, copy its **Production URL**. It should end in `/webhook/financial-doc-intelligence-v1`. Do not expose the webhook without authentication. If your n8n version supports a hosted chat, enable it only with appropriate auth; a separate custom frontend is optional and not required for submission.
+Publish/activate workflow 02 after successful testing. In the webhook node, copy its **Production URL**. It should end in `/webhook/financial-doc-intelligence-v1`. Do not expose the webhook without authentication. If your n8n version supports a hosted chat, enable it only with appropriate auth; the public reader keeps this webhook private.
 
 Webhook request shape (the same JSON is used by the benchmark workflow):
 
@@ -129,18 +135,14 @@ Save the real final output for the comparison report. See [report template](docs
 - Bounded lexical scan: max 500 chunks for this proof of concept; the workflow checks pagination and errors rather than silently leaving records unsearched. A larger corpus requires a managed sparse index/search backend. Use only authorized data; real confidential financial records need data protection, retention and access controls.
 - Model outputs: strict schema plus citation-ID membership checks. Incomplete model responses error instead of masquerading as missing evidence.
 - Fixed-size and semantic strategies share the same model and source sections. The signed feature hash uses words, word pairs, character trigrams and a small synonym map. It has limited paraphrase coverage compared with learned embeddings. The comparison bundles semantic boundary detection **and** table preservation; it does not isolate their separate effects.
-- Actual PDFs, OCR, document refresh scheduling and user-level access control beyond the shared secret are future extensions.
+- Cloud ingestion of visitor PDFs, OCR, document refresh scheduling and user-level access control beyond the shared secret are future extensions.
 
 ## 8. Developer reproduction (optional)
 
 From this new project's folder, `python3 build_workflows.py` regenerates the initial workflows and synthetic fixtures. Do not rerun it over configured exported workflows unless you want to reset the placeholders. Run `node tests/offline-smoke.mjs` with a recent Node.js to compile and exercise pure JavaScript using the actual local vectorizer, fake Qdrant and fake model results. No external API calls occur in that test. Real n8n import and execution still require the cloud setup above.
 
-## 9. Project submission checklist
+## 9. Project resources
 
-- [ ] Live cloud ingestion and chat working with credentials.
-- [ ] Retrieval benchmark and answer smoke report from real execution.
-- [ ] Comparison document with actual scores, examples, tradeoffs and limitations.
-- [ ] Five-minute demo: ingest/index, answer questions, show citation and abstention, compare retrieval results.
-- [ ] Public source repository contains no API keys or proprietary material.
+[Open Finfolio](https://sarthakagrawal9128.github.io/financial-document-intelligence-agent/) · [Watch the 41-second demo](https://sarthakagrawal9128.github.io/financial-document-intelligence-agent/Finfolio-demo.mp4) · [Technical architecture and operating guide](docs/technical-guide.md) · [Download the MP4](https://raw.githubusercontent.com/sarthakagrawal9128/financial-document-intelligence-agent/main/docs/Finfolio-demo.mp4)
 
 API references: [n8n import/export](https://docs.n8n.io/workflows/export-import/), [n8n webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/), [Qdrant Cloud quickstart](https://qdrant.tech/documentation/cloud-quickstart/), [OpenRouter free variants](https://openrouter.ai/docs/guides/routing/model-variants/free), [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
