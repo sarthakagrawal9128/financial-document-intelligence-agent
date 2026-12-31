@@ -1,8 +1,8 @@
 # Validation status
 
-The free-only workflows passed static JSON, graph, JavaScript code and expression syntax checks. A mocked execution used deterministic 2048-dimensional local feature vectors, a fake vector search response, and synthetic structured answer responses.
+The previous free configuration passed static JSON, graph, JavaScript code and expression syntax checks. A mocked execution used deterministic 2048-dimensional local feature vectors, a fake vector search response, and synthetic structured answer responses.
 
-- Zero-cost routing checks passed: only explicit `:free` model variants, zero-price provider caps, no paid fallback or paid plugins.
+- The current test checks the GPT model, token limit and provider price ceilings. Verify the cumulative cap separately in OpenRouter. The full offline suite has not been rerun since the model change.
 - Three workflows; 17 Code nodes and 20 expressions compiled.
 - 12 sections and 68 boundary units processed.
 - Local boundaries produced 18 fixed and 31 semantic chunks.

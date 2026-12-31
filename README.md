@@ -2,7 +2,7 @@
 
 An original, cloud-first financial retrieval-augmented generation (RAG) project for answering questions over financial disclosures, earnings commentary and credit agreements. The application demonstrates how chunking, retrieval and evidence reranking change the reliability of financial-document Q&A. All three n8n workflows are generated specifically for this project. No course solution, other repository or third-party dataset is included.
 
-**Status** — Live ingestion succeeded with the fictional corpus. Retrieval and free generation have been exercised in n8n. Free providers can be slow or unavailable. The historical [local run](docs/local-run-results.json) predates the current vectorizer. Use workflow 03 to measure a deployment.
+**Status** — Live ingestion succeeded with the fictional corpus. Retrieval hit 11 of 12 targets in the top three. The AI pilot and rollout question missed its target. The free router completed five of six answers on the first run. A free retry and GPT-5.4 mini both returned the correct 3.25× leverage limit in 5.68 and 5.01 seconds respectively. The GPT request used $0.00107 in credits. The full GPT comparison is unverified. Use retrieval-only mode to avoid model charges. The historical [local run](docs/local-run-results.json) predates the current vectorizer. Use workflow 03 to measure a deployment.
 
 ## 1. What we are building
 
@@ -35,7 +35,7 @@ flowchart TD
 | Service | Role |
 |---|---|
 | n8n Cloud | Workflow orchestration, editor chat, protected endpoint |
-| OpenRouter free variants | `local-hash-v1` (2048 dimensions), `liquid/lfm-3-1.7b:free` for structured answers |
+| Local retrieval and OpenRouter generation | `local-hash-v1` (2048 dimensions), `openai/gpt-5.4-mini` for structured answers |
 | Qdrant Cloud | Persistent cosine vector search plus source metadata |
 | GitHub | Source control and submission assets |
 
@@ -45,7 +45,7 @@ No local Docker, Python installation, terminal commands or GPU are needed to **u
 
 1. Sign in or sign up at [n8n Cloud](https://n8n.io/cloud/). Use the existing free trial only. n8n Cloud does not have a permanent free plan; after the trial, do not subscribe unless you later explicitly choose to pay.
 2. Sign in to [Qdrant Cloud](https://cloud.qdrant.io/). Create a free-tier cluster if available. Copy its **HTTPS cluster endpoint** (including port 6333 if provided), and create a database API key with write permission for ingestion. The free tier is intended for testing; review its inactivity and retention conditions in the console.
-3. Sign in to [OpenRouter](https://openrouter.ai/keys). Create a dedicated API key with a $0 total credit limit and no reset. Leave auto-top-up off. Restrict n8n Header Auth to openrouter.ai. The answer model ID ends in `:free`; requests have zero-price routing caps and no paid-model fallback. If free capacity or quota runs out, stop and retry later; never add credits. The free endpoint may retain inputs, so use this fictional fixture only.
+3. For generated answers, use a dedicated [OpenRouter key](https://openrouter.ai/keys) with existing grant credits, a $0.25 total limit, no reset, and auto-top-up off. Restrict Header Auth to openrouter.ai. GPT answers consume credits. Provider price ceilings are $0.75 per million input tokens and $4.50 per million output tokens. The cumulative cap must be configured on the key. Use only fictional data.
 4. Generate a separate long random secret in your password manager for the Financial Agent Webhook. Do not reuse the Qdrant or OpenRouter key.
 
 Keep every secret in n8n Credentials, not in GitHub, Code nodes, URLs, screenshots, exported JSON, or chat.
@@ -56,7 +56,7 @@ In your n8n project, create three **Header Auth** credentials (exact display nam
 
 | Credential display name | Header name | Header value |
 |---|---|---|
-| Financial Agent OpenRouter Free | Authorization | Bearer YOUR_OPENROUTER_API_KEY |
+| Financial Agent GPT • $0.25 total | Authorization | Bearer YOUR_OPENROUTER_API_KEY |
 | Qdrant | api-key | YOUR_QDRANT_DATABASE_KEY |
 | Financial Agent Webhook | X-Financial-Agent-Key | YOUR_RANDOM_WEBHOOK_SECRET |
 
@@ -78,7 +78,7 @@ The workflow creates the collection if needed and checks schema prior to upsert.
 
 1. Import `workflows/02-document-intelligence-agent.json`.
 2. Open **Configure query** and set the same Qdrant endpoint.
-3. Bind Financial Agent OpenRouter Free only to **Draft cited financial answer**.
+3. Bind Financial Agent GPT • $0.25 total only to **Draft cited financial answer**.
 4. Bind Qdrant to **Dense fixed retrieval**, **Dense semantic retrieval**, **Scan lexical corpus**.
 5. Bind the separate Financial Agent Webhook credential to **Authenticated query webhook**.
 6. Keep the chat in private/editor mode for development. Save and use the editor's chat to ask:
