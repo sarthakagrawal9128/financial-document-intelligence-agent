@@ -1,8 +1,0 @@
-.env
-.env.*
-*.key
-*.pem
-.DS_Store
-__pycache__/
-results/
-configured-workflows/
